@@ -2,6 +2,9 @@
 
 **University of Goroka · Dept. of Mathematics & Computer Science · Instructor: Ezekiel Arom (Mr)**
 
+> [!NOTE]
+> **OS build used for the screenshots.** The captures in this repo were taken on the **Windows Server 2025** evaluation ISO (build 26100). The lab sheet and the steps below are written for **Windows Server 2022**, which behaves the same for everything here. The only visible differences are the edition name on the install screen and the domain functional level (`Windows2025Domain` instead of `Windows2016Domain`). If your sheet requires 2022, install the 2022 ISO and re-capture.
+
 A follow-along guide for:
 
 - **Part A** — Install Windows Server 2022 (Server Core) in Oracle VM VirtualBox, attach it to a NAT Network, set a static IPv4 address and verify it.
@@ -38,17 +41,17 @@ Everything on the server is done in **PowerShell**, because Server Core has no d
 | Item | Value |
 |---|---|
 | Hypervisor | Oracle VM VirtualBox |
-| Server OS | Windows Server 2022 Standard, **Server Core** (no GUI) |
-| VM name | `MCS444-WindowsServer2022` |
+| Server OS | Windows Server 2022 Standard, **Server Core** (no GUI). Screenshots were captured on the 2025 evaluation build (see the note above) |
+| VM name | `MCS444-WindowsServer202x` (as created in Evidence 3) |
 | VM resources | 2 vCPU, 4 GB RAM minimum (8 GB if the host can spare it), 60 GB+ dynamic disk |
-| Virtual network | VirtualBox **NAT Network** named `MCA Nat`, `192.168.10.0/24` |
+| Virtual network | VirtualBox **NAT Network** named `MCS Nat`, `192.168.10.0/24` |
 | Server name (Part A) | `MCSWS2022` |
 | Server name (Part B) | `MCSLAB-DC01` |
 | Server IPv4 / mask / gateway | `192.168.10.254` / `255.255.255.0` (/24) / `192.168.10.1` |
 | Server DNS | Part A: none supplied (left unset). Part B: `192.168.10.254` (itself) |
 | Client name / IPv4 | `MCSLAB-C01` / `192.168.10.10` (DNS `192.168.10.254`, gateway `192.168.10.1`) |
 | AD domain / NetBIOS | `mcslab.uog.ac.pg` / `MCSLAB` |
-| OUs | `MCSLAB-Students`, `MCSLAB-Lecturers`, `MCSLAB-IT`, `MCSLAB-Computers` |
+| OUs | `MCSLAB-Student`, `MCSLAB-Lecturers`, `MCSLAB-IT`, `MCSLAB-Computer` |
 | Users / group | `student01`, `lecturer01` / Global Security group `MCS444LAB-Students` |
 
 ---
@@ -62,7 +65,7 @@ Every step follows the same pattern:
 3. **Expected outcome** — your screenshot of the result.
 4. **Prove it works** — the command(s) that verify the result, with a screenshot.
 
-Screenshots live in the `mcs444-part_A/` and `partB/` subfolders. Each one is inserted in the section it belongs to, with the filename shown underneath so you can see which file to add if an image is missing. The full list is in the [screenshot checklist](#screenshot-checklist).
+Screenshots live in the `mcs444-part_A/` and `mcs444-part_B/` subfolders. Each one is inserted in the section it belongs to, with the filename shown underneath so you can see which file to add if an image is missing. The full list is in the [screenshot checklist](#screenshot-checklist).
 
 Run all PowerShell commands in an **elevated** PowerShell window.
 
@@ -74,7 +77,7 @@ The lab sheets contain a few inconsistencies. This guide uses the values below; 
 
 | Issue | What this guide uses |
 |---|---|
-| Network name is written as both `MCA Nat` and `MCS Nat` in the Part A sheet | `MCA Nat` (used in the configuration table, Evidence 2/4 and the checklist) |
+| Network name is written as both `MCA Nat` and `MCS Nat` in the Part A sheet | `MCS Nat` — the name actually shown in Evidence 2, used throughout this guide |
 | Part B Activities 3–5 and 7 mention `ad.uog.example`; the design table and Activity 6 use `mcslab.uog.ac.pg` | `mcslab.uog.ac.pg` throughout. `ad.uog.example` is not used |
 | Part A sheet suggests Desktop Experience, but this lab uses Server Core | Server Core. Evidence 7 and 8 use PowerShell/console output instead of Server Manager and the IPv4 Properties window |
 | Part A renames the server to `MCSWS2022`; Part B needs `MCSLAB-DC01` | Rename in Part A, then rename again at the start of Part B |
@@ -99,19 +102,19 @@ The lab sheets contain a few inconsistencies. This guide uses the values below; 
 
 ---
 
-## A1. Create the `MCA Nat` NAT Network — Evidence 2
+## A1. Create the `MCS Nat` NAT Network — Evidence 2
 
-**Configure (GUI):** VirtualBox Manager → **Tools → Network** (or **File → Tools → Network Manager**) → **NAT Networks** tab → **Create**. Set the name to `MCA Nat` and the IPv4 network to `192.168.10.0/24`. For this static-address lab, disable DHCP (or make sure it never hands out `192.168.10.254`).
+**Configure (GUI):** VirtualBox Manager → **Tools → Network** (or **File → Tools → Network Manager**) → **NAT Networks** tab → **Create**. Set the name to `MCS Nat` and the IPv4 network to `192.168.10.0/24`. For this static-address lab, disable DHCP (or make sure it never hands out `192.168.10.254`).
 
 **What it does:** creates a VirtualBox *NAT Network*: a virtual network that several VMs can share while reaching the outside world through the host's NAT. This is different from ordinary *NAT* mode, where each VM is isolated in its own private NAT. See the Networking chapter of the [VirtualBox User Manual](https://www.virtualbox.org/manual/).
 
 **Expected outcome:**
 
-![Evidence 2 — MCA Nat configuration](mcs444-part_A/a-02-mca-nat-network.png)
+![Evidence 2 — MCS Nat configuration](mcs444-part_A/a-02-mca-nat-network.png)
 
 *Screenshot file: `mcs444-part_A/a-02-mca-nat-network.png`*
 
-**Prove it works:** the NAT Networks list shows `MCA Nat` with `192.168.10.0/24`. Record the gateway VirtualBox actually uses. The supplied gateway `192.168.10.1` must only be used if it matches the configured network.
+**Prove it works:** the NAT Networks list shows `MCS Nat` with `192.168.10.0/24`. Record the gateway VirtualBox actually uses. The supplied gateway `192.168.10.1` must only be used if it matches the configured network.
 
 > [!WARNING]
 > If the NAT Network does not provide `192.168.10.1`, do not silently use another address. Capture the settings and ask the instructor.
@@ -124,7 +127,7 @@ The lab sheets contain a few inconsistencies. This guide uses the values below; 
 
 | Setting | Value |
 |---|---|
-| Name | `MCS444-WindowsServer2022` |
+| Name | `MCS444-WindowsServer202x` |
 | ISO image | your Windows Server 2022 ISO |
 | Type / Version | Microsoft Windows / Windows 2022 (64-bit) |
 | Unattended install | **Disable**, so you can document the setup screens |
@@ -139,9 +142,9 @@ The lab sheets contain a few inconsistencies. This guide uses the values below; 
 
 ---
 
-## A3. Attach the VM to `MCA Nat` — Evidence 4
+## A3. Attach the VM to `MCS Nat` — Evidence 4
 
-**Configure (GUI):** select the VM → **Settings → Network → Adapter 1** → tick **Enable Network Adapter** → **Attached to: NAT Network** → **Name: `MCA Nat`** → **OK**. Do not add a Bridged adapter or extra adapters.
+**Configure (GUI):** select the VM → **Settings → Network → Adapter 1** → tick **Enable Network Adapter** → **Attached to: NAT Network** → **Name: `MCS Nat`** → **OK**. Do not add a Bridged adapter or extra adapters.
 
 **Expected outcome:**
 
@@ -157,7 +160,7 @@ The lab sheets contain a few inconsistencies. This guide uses the values below; 
 
 1. Select the VM → **Start**.
 2. Choose language, time/currency format and keyboard → **Next → Install now**.
-3. Choose the edition **Windows Server 2022 Standard (Evaluation)** **without** "Desktop Experience". That is Server Core.
+3. Choose the edition **Windows Server 2022 Standard (Evaluation)** **without** "Desktop Experience". That is Server Core. (The ISO used for these screenshots was the 2025 evaluation; pick the matching edition for your ISO.)
 4. Accept the licence terms → **Custom: Install Microsoft Server Operating System (advanced)**.
 5. Select the unallocated virtual disk → **Next**. Wait for the copy, install and restarts. Do not interrupt.
 
@@ -375,8 +378,8 @@ Stop-Computer
 
 ## B0. Prerequisites
 
-- The Part A server VM, attached to `MCA Nat`, with NAT Network DHCP disabled.
-- One **Windows 10/11 Pro or Enterprise** client VM on the same `MCA Nat` network. Home edition cannot join a traditional AD domain.
+- The Part A server VM, attached to `MCS Nat`, with NAT Network DHCP disabled.
+- One **Windows 10/11 Pro or Enterprise** client VM on the same `MCS Nat` network. Home edition cannot join a traditional AD domain.
 - **Take a VM snapshot** of the server before configuring AD DS.
 - Confirm `192.168.10.254` is not used by another device.
 
@@ -416,9 +419,9 @@ ipconfig /all
 
 You should see hostname `MCSLAB-DC01`, IPv4 `192.168.10.254`, gateway `192.168.10.1` and DNS server `192.168.10.254`.
 
-![Screenshot 1 — hostname, static IP and DNS pointing to itself](partB/b-01-hostname-ip-dns.png)
+![Screenshot 1 — hostname, static IP and DNS pointing to itself](mcs444-part_B/b-01-hostname-ip-dns.png)
 
-*Screenshot file: `partB/b-01-hostname-ip-dns.png`*
+*Screenshot file: `mcs444-part_B/b-01-hostname-ip-dns.png`*
 
 ---
 
@@ -434,17 +437,17 @@ Install-WindowsFeature -Name AD-Domain-Services -IncludeManagementTools
 
 **Expected outcome / proof:** the command's own output ends with a success message (`Success` = `True`, `Exit Code` = `Success`).
 
-![Screenshot 2 — AD DS role installed](partB/b-02-adds-installed.png)
+![Screenshot 2 — AD DS role installed](mcs444-part_B/b-02-adds-installed.png)
 
-*Screenshot file: `partB/b-02-adds-installed.png`*
+*Screenshot file: `mcs444-part_B/b-02-adds-installed.png`*
 
-![Screenshot 2 (extra) — AD DS installation](partB/b-02-ad-install.png)
+![Screenshot 2 (extra) — AD DS installation](mcs444-part_B/b-02-ad-install.png)
 
-*Screenshot file: `partB/b-02-ad-install.png`* (extra capture)
+*Screenshot file: `mcs444-part_B/b-02-ad-install.png`* (extra capture)
 
-![Screenshot 2 (extra) — AD DS installation warning](partB/b-02-ad-install-warning.png)
+![Screenshot 2 (extra) — AD DS installation warning](mcs444-part_B/b-02-ad-install-warning.png)
 
-*Screenshot file: `partB/b-02-ad-install-warning.png`* (extra capture)
+*Screenshot file: `mcs444-part_B/b-02-ad-install-warning.png`* (extra capture)
 
 ---
 
@@ -484,9 +487,9 @@ Get-ADDomain
 
 [`Get-ADDomain`](https://learn.microsoft.com/en-us/powershell/module/activedirectory/get-addomain) returns the domain's properties. Expect `DNSRoot` `mcslab.uog.ac.pg`, `NetBIOSName` `MCSLAB`, and `PDCEmulator`/`InfrastructureMaster` `MCSLAB-DC01.mcslab.uog.ac.pg`.
 
-![Screenshot 3 — Get-ADDomain output](partB/b-03-get-addomain.png)
+![Screenshot 3 — Get-ADDomain output](mcs444-part_B/b-03-get-addomain.png)
 
-*Screenshot file: `partB/b-03-get-addomain.png`*
+*Screenshot file: `mcs444-part_B/b-03-get-addomain.png`*
 
 ---
 
@@ -558,9 +561,9 @@ mcslab-dc01.mcslab.uog.ac.pg  internet address = 192.168.10.254
 
 `port = 389` (LDAP) and the server hostname resolving to `MCSLAB-DC01` show the AD service records are working.
 
-![Screenshot 4 — reverse zone creation and nslookup results](partB/b-04-dns-zone-and-nslookup.png)
+![Screenshot 4 — reverse zone creation and nslookup results](mcs444-part_B/b-04-dns-zone-and-nslookup.png)
 
-*Screenshot file: `partB/b-04-dns-zone-and-nslookup.png`*
+*Screenshot file: `mcs444-part_B/b-04-dns-zone-and-nslookup.png`*
 
 ---
 
@@ -570,7 +573,7 @@ mcslab-dc01.mcslab.uog.ac.pg  internet address = 192.168.10.254
 
 ```powershell
 # 1. Organizational Units
-$OUs = @("MCSLAB-Students", "MCSLAB-Lecturers", "MCSLAB-IT", "MCSLAB-Computers")
+$OUs = @("MCSLAB-Student", "MCSLAB-Lecturers", "MCSLAB-IT", "MCSLAB-Computer")
 foreach ($OU in $OUs) {
     New-ADOrganizationalUnit -Name $OU -Path "DC=mcslab,DC=uog,DC=ac,DC=pg"
 }
@@ -578,11 +581,11 @@ foreach ($OU in $OUs) {
 # 2. Users with a temporary password that must be changed at first logon
 $Password = ConvertTo-SecureString "TempPassword123!" -AsPlainText -Force
 
-New-ADUser -Name "student01" -Path "OU=MCSLAB-Students,DC=mcslab,DC=uog,DC=ac,DC=pg" -AccountPassword $Password -Enabled $true -ChangePasswordAtLogon $true
+New-ADUser -Name "student01" -Path "OU=MCSLAB-Student,DC=mcslab,DC=uog,DC=ac,DC=pg" -AccountPassword $Password -Enabled $true -ChangePasswordAtLogon $true
 New-ADUser -Name "lecturer01" -Path "OU=MCSLAB-Lecturers,DC=mcslab,DC=uog,DC=ac,DC=pg" -AccountPassword $Password -Enabled $true -ChangePasswordAtLogon $true
 
 # 3. Global Security group, then add student01 to it
-New-ADGroup -Name "MCS444LAB-Students" -GroupScope Global -GroupCategory Security -Path "OU=MCSLAB-Students,DC=mcslab,DC=uog,DC=ac,DC=pg"
+New-ADGroup -Name "MCS444LAB-Students" -GroupScope Global -GroupCategory Security -Path "OU=MCSLAB-Student,DC=mcslab,DC=uog,DC=ac,DC=pg"
 Add-ADGroupMember -Identity "MCS444LAB-Students" -Members "student01"
 ```
 
@@ -604,19 +607,19 @@ Get-ADGroupMember -Identity "MCS444LAB-Students"
 
 Expected: the four `MCSLAB-*` OUs are listed (plus the built-in *Domain Controllers* OU), and the group's members include `student01`. Docs: [Get-ADOrganizationalUnit](https://learn.microsoft.com/en-us/powershell/module/activedirectory/get-adorganizationalunit) · [Get-ADGroupMember](https://learn.microsoft.com/en-us/powershell/module/activedirectory/get-adgroupmember).
 
-![Screenshot 5 — OU structure and group membership](partB/b-05-ous-and-group-1.png)
+![Screenshot 5 — OU structure and group membership](mcs444-part_B/b-05-ous-and-group-1.png)
 
-*Screenshot file: `partB/b-05-ous-and-group-1.png`*
+*Screenshot file: `mcs444-part_B/b-05-ous-and-group-1.png`*
 
-![Screenshot 5 (extra) — OU/group alternate view](partB/b-05-ous-and-group-2.png)
+![Screenshot 5 (extra) — OU/group alternate view](mcs444-part_B/b-05-ous-and-group-2.png)
 
-*Screenshot file: `partB/b-05-ous-and-group-2.png`* (extra capture)
+*Screenshot file: `mcs444-part_B/b-05-ous-and-group-2.png`* (extra capture)
 
 ---
 
 ## B6. Join a Windows client to the domain — Screenshot 6
 
-Perform these steps on the **Windows 10/11 Pro** client VM (same `MCA Nat` network).
+Perform these steps on the **Windows 10/11 Pro** client VM (same `MCS Nat` network).
 
 ### Configure
 
@@ -650,9 +653,9 @@ echo %USERDNSDOMAIN%
 
 Expected: `mcslab\student01` and `MCSLAB.UOG.AC.PG`.
 
-![Screenshot 6 — whoami and USERDNSDOMAIN on the client](partB/b-06-client-whoami.png)
+![Screenshot 6 — whoami and USERDNSDOMAIN on the client](mcs444-part_B/b-06-client-whoami.png)
 
-*Screenshot file: `partB/b-06-client-whoami.png`*
+*Screenshot file: `mcs444-part_B/b-06-client-whoami.png`*
 
 ---
 
@@ -674,13 +677,13 @@ Resolve-DnsName -Name "MCSLAB-DC01.mcslab.uog.ac.pg"
 
 For the report, explain in one sentence each what the outputs prove: IP/DNS settings are correct, names and SRV records resolve, the domain is healthy, and the client authenticated against the domain.
 
-![Screenshot 7 — Get-ADDomain and dcdiag /test:dns](partB/b-07-final-verification-1.png)
+![Screenshot 7 — Get-ADDomain and dcdiag /test:dns](mcs444-part_B/b-07-final-verification-1.png)
 
-*Screenshot file: `partB/b-07-final-verification-1.png`*
+*Screenshot file: `mcs444-part_B/b-07-final-verification-1.png`*
 
-![Screenshot 7 (extra) — Final verification alternate view](partB/b-07-final-verification-2.png)
+![Screenshot 7 (extra) — Final verification alternate view](mcs444-part_B/b-07-final-verification-2.png)
 
-*Screenshot file: `partB/b-07-final-verification-2.png`* (extra capture)
+*Screenshot file: `mcs444-part_B/b-07-final-verification-2.png`* (extra capture)
 
 ---
 
@@ -694,7 +697,7 @@ Issues covered by the lab sheets and the guidance used to build this walkthrough
 Confirm hardware virtualization (Intel VT-x / AMD-V) is enabled in the computer's firmware (BIOS/UEFI), and that the host supports the VirtualBox release you installed.
 
 ### VM cannot boot from the ISO
-Check **Settings → Storage** and the VM's optical drive, and attach the correct Windows Server 2022 ISO.
+Check **Settings → Storage** and the VM's optical drive, and attach the correct Windows Server ISO.
 
 ### VM is very slow
 Close unnecessary host applications, check the RAM/CPU you allocated, and check free host disk space. Don't allocate so much memory that the host becomes unstable.
@@ -715,7 +718,7 @@ Get-NetRoute -InterfaceIndex $idx -DestinationPrefix "0.0.0.0/0"
 
 Then:
 
-- Check that `MCA Nat` really uses `192.168.10.0/24` and note the gateway VirtualBox actually uses. If it conflicts with the supplied gateway `192.168.10.1`, document it and ask the instructor. Don't silently substitute another address.
+- Check that `MCS Nat` really uses `192.168.10.0/24` and note the gateway VirtualBox actually uses. If it conflicts with the supplied gateway `192.168.10.1`, document it and ask the instructor. Don't silently substitute another address.
 - Remember ICMP can be blocked even when other connectivity works. Document the result either way.
 - If the **client** can't ping the **server**, Windows Firewall may be blocking inbound ICMP. Enable only the echo rule (don't turn the firewall off):
   ```powershell
@@ -764,7 +767,7 @@ Work through these **in order** (the lab sheet's order):
 Windows Home can't join a traditional AD domain. Use Windows 10/11 **Pro** or **Enterprise**.
 
 ### The DHCP service hands out addresses on the NAT Network
-Disable DHCP on `MCA Nat` and use static addresses only. This lab excludes DHCP.
+Disable DHCP on `MCS Nat` and use static addresses only. This lab excludes DHCP.
 
 ---
 
@@ -790,7 +793,7 @@ $Password = Read-Host -Prompt "Temporary password for lab users" -AsSecureString
 `New-ADUser` normally derives the sign-in name (`SamAccountName`) from `-Name`. Being explicit avoids surprises:
 
 ```powershell
-New-ADUser -Name "student01" -SamAccountName "student01" -Path "OU=MCSLAB-Students,DC=mcslab,DC=uog,DC=ac,DC=pg" -AccountPassword $Password -Enabled $true -ChangePasswordAtLogon $true
+New-ADUser -Name "student01" -SamAccountName "student01" -Path "OU=MCSLAB-Student,DC=mcslab,DC=uog,DC=ac,DC=pg" -AccountPassword $Password -Enabled $true -ChangePasswordAtLogon $true
 ```
 
 ### S3. Client machine: disable DHCP and use the lab name
@@ -809,14 +812,14 @@ These give additional evidence and are safe, read-only checks:
 | B2 | `Get-WindowsFeature AD-Domain-Services` | The role shows `[X]` (installed) |
 | B4 | `Get-DnsServerZone` | Forward and reverse zones exist, with `DynamicUpdate` settings |
 | B4 | `Get-DnsServerResourceRecord -ZoneName "10.168.192.in-addr.arpa"` | The `254` PTR record |
-| B5 | `Get-ADUser -Filter * -SearchBase "OU=MCSLAB-Students,DC=mcslab,DC=uog,DC=ac,DC=pg"` | `student01` exists in the Students OU |
+| B5 | `Get-ADUser -Filter * -SearchBase "OU=MCSLAB-Student,DC=mcslab,DC=uog,DC=ac,DC=pg"` | `student01` exists in the Students OU |
 | B6 (client) | `Test-Connection 192.168.10.254` and `nslookup mcslab.uog.ac.pg` | The client reaches the DC and resolves the domain *before* joining |
 | B6 (server) | `Get-ADComputer -Filter * \| Format-Table Name,DistinguishedName` | The client's computer account appears in the *Computers* container |
 
 To move the client into the lab OU afterwards (the lab sheet says this is optional):
 
 ```powershell
-Get-ADComputer -Identity "MCSLAB-C01" | Move-ADObject -TargetPath "OU=MCSLAB-Computers,DC=mcslab,DC=uog,DC=ac,DC=pg"
+Get-ADComputer -Identity "MCSLAB-C01" | Move-ADObject -TargetPath "OU=MCSLAB-Computer,DC=mcslab,DC=uog,DC=ac,DC=pg"
 ```
 
 ### S5. Dry-run the promotion first
@@ -831,10 +834,10 @@ Test-ADDSForestInstallation -DomainName "mcslab.uog.ac.pg" -DomainNetbiosName "M
 
 ```powershell
 # A1 — create the NAT Network (DHCP off)
-& "C:\Program Files\Oracle\VirtualBox\VBoxManage.exe" natnetwork add --netname "MCA Nat" --network "192.168.10.0/24" --enable --dhcp off
+& "C:\Program Files\Oracle\VirtualBox\VBoxManage.exe" natnetwork add --netname "MCS Nat" --network "192.168.10.0/24" --enable --dhcp off
 
 # A3 — attach Adapter 1 of the VM to it
-& "C:\Program Files\Oracle\VirtualBox\VBoxManage.exe" modifyvm "MCS444-WindowsServer2022" --nic1 natnetwork --nat-network1 "MCA Nat"
+& "C:\Program Files\Oracle\VirtualBox\VBoxManage.exe" modifyvm "MCS444-WindowsServer202x" --nic1 natnetwork --nat-network1 "MCS Nat"
 
 # Check the result
 & "C:\Program Files\Oracle\VirtualBox\VBoxManage.exe" list natnets
@@ -977,7 +980,7 @@ This section lists controls that make the build harder to attack. It is **separa
 
 ---
 
-## C8. Additional real-world controls (hybrid identity, Zero Trust, endpoints)
+## C7. Additional real-world controls (hybrid identity, Zero Trust, endpoints)
 
 | Control | Defends against | How | Rating | Note |
 |---|---|---|---|---|
@@ -992,13 +995,13 @@ This section lists controls that make the build harder to attack. It is **separa
 | **Network segmentation and micro-segmentation** | Lateral movement (T1021, T1570) | Separate DCs, servers, clients, and management into VLANs/zones with firewall rules | 🏢 | The lab has a single NAT Network; nothing to segment |
 | **Vulnerability management and patching cadence** | Exploitation of known flaws | Regular scanning, prioritised patching, change windows | 🏢 | Process rather than a single setting; lab can practise with `sconfig` |
 
-## C9. Lab vs live note for the above
+## C8. Lab vs live note for the above
 
 Controls rated **🏢 Live only** cannot be meaningfully tested in this single-DC VirtualBox lab because they need cloud identity, extra VMs, licensing or a real network. They are listed so you know what a real deployment still needs beyond this build. Controls rated **⚠️ Lab with caution** can be tried on a snapshot but may break lab steps. Controls rated **✅ Lab-friendly** are safe to practise here.
 
 ---
 
-## C7. Summary: what to try in the lab and what to leave alone
+## C9. Summary: what to try in the lab and what to leave alone
 
 **Good to practise in this lab (after evidence is captured, on a snapshot):**
 - Verify Defender and the firewall; disable the Print Spooler; confirm SMBv1 is off and SMB signing is required.
@@ -1024,14 +1027,14 @@ Controls rated **🏢 Live only** cannot be meaningfully tested in this single-D
 
 # Screenshot checklist
 
-Screenshots are stored in the `mcs444-part_A/` and `partB/` subfolders with the names below; the images above reference those paths.
+Screenshots are stored in the `mcs444-part_A/` and `mcs444-part_B/` subfolders with the names below; the images above reference those paths.
 
 | # | File | Shows |
 |---|---|---|
 | A-1 | `mcs444-part_A/a-01-virtualbox-and-iso.png` | VirtualBox installed and ISO available |
-| A-2 | `mcs444-part_A/a-02-mca-nat-network.png` | `MCA Nat` network configuration |
+| A-2 | `mcs444-part_A/a-02-mca-nat-network.png` | `MCS Nat` network configuration |
 | A-3 | `mcs444-part_A/a-03-vm-configuration.png` | VM name, RAM, CPU, disk |
-| A-4 | `mcs444-part_A/a-04-vm-network-adapter.png` | Adapter 1 on NAT Network `MCA Nat` |
+| A-4 | `mcs444-part_A/a-04-vm-network-adapter.png` | Adapter 1 on NAT Network `MCS Nat` |
 | A-5 | `mcs444-part_A/a-05-edition-and-disk.png` | Edition and disk selection |
 | A-6 | `mcs444-part_A/a-06-install-progress.png` | Installation progress / first boot |
 | A-7 | `mcs444-part_A/a-07-server-core-signed-in.png` | Signed-in Server Core console |
@@ -1040,13 +1043,13 @@ Screenshots are stored in the `mcs444-part_A/` and `partB/` subfolders with the 
 | A-10 | `mcs444-part_A/a-10-ping-gateway.png` | `ping 192.168.10.1` |
 | A-11 | `mcs444-part_A/a-11-computer-name.png` | Computer name after rename |
 | A-12 | `mcs444-part_A/a-12-vm-powered-off.png` | VM powered off in VirtualBox |
-| B-1 | `partB/b-01-hostname-ip-dns.png` | Hostname, IP, DNS to itself |
-| B-2 | `partB/b-02-adds-installed.png` | AD DS role installed |
-| B-3 | `partB/b-03-get-addomain.png` | `Get-ADDomain` |
-| B-4 | `partB/b-04-dns-zone-and-nslookup.png` | Reverse zone + `nslookup` results |
-| B-5 | `partB/b-05-ous-and-group-1.png` | OUs and group membership |
-| B-6 | `partB/b-06-client-whoami.png` | Client `whoami` + `%USERDNSDOMAIN%` |
-| B-7 | `partB/b-07-final-verification-1.png` | `Get-ADDomain` + `dcdiag /test:dns` |
+| B-1 | `mcs444-part_B/b-01-hostname-ip-dns.png` | Hostname, IP, DNS to itself |
+| B-2 | `mcs444-part_B/b-02-adds-installed.png` | AD DS role installed |
+| B-3 | `mcs444-part_B/b-03-get-addomain.png` | `Get-ADDomain` |
+| B-4 | `mcs444-part_B/b-04-dns-zone-and-nslookup.png` | Reverse zone + `nslookup` results |
+| B-5 | `mcs444-part_B/b-05-ous-and-group-1.png` | OUs and group membership |
+| B-6 | `mcs444-part_B/b-06-client-whoami.png` | Client `whoami` output (`mcslab\student01`) |
+| B-7 | `mcs444-part_B/b-07-final-verification-1.png` | `Get-ADDomain` + `dcdiag /test:dns` |
 
 **Before you publish, check that no screenshot shows:** passwords, product keys, personal data, or private host information. Hide unrelated files.
 

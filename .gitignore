@@ -1,0 +1,22 @@
+# OS / editor junk
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+.DS_Store
+*.swp
+*~
+.vscode/
+.idea/
+
+# Virtual machine disks and exports (never publish these)
+*.vdi
+*.vhd
+*.vhdx
+*.vmdk
+*.ova
+*.ovf
+*.vbox
+*.vbox-prev
+
+# Local copies of the assignment sheets and other PDFs
+*.pdf
